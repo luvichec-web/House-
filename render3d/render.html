@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#111}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
+import { setupScene, P } from './house.js';
+let R, composer, scene, camera, ctx;
+window.init = (cfg) => {
+  const W = cfg.w, H = cfg.h;
+  R = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+  R.setSize(W, H); R.setPixelRatio(1);
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = cfg.exposure ?? 1.0;
+  document.body.appendChild(R.domElement);
+  ctx = setupScene(R, cfg); scene = ctx.scene;
+  camera = new THREE.PerspectiveCamera(cfg.fov || 50, W / H, 0.1, 200);
+  composer = new EffectComposer(R); composer.setSize(W, H);
+  composer.addPass(new RenderPass(scene, camera));
+  if (cfg.ao !== false) { const ao = new GTAOPass(scene, camera, W, H); ao.output = GTAOPass.OUTPUT.Default; ao.updateGtaoMaterial({ radius: .6, distanceExponent: 1.5, thickness: 1.2, scale: 1.2, samples: 12 }); ao.blendIntensity = .9; composer.addPass(ao); }
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), cfg.bloom ?? .18, .6, .85));
+  composer.addPass(new OutputPass());
+  if (cfg.smaa !== false) composer.addPass(new SMAAPass(W, H));
+  window.ready = true;
+};
+window.shot = (c) => {
+  camera.fov = c.fov; camera.updateProjectionMatrix();
+  camera.position.copy(P(...c.pos)); camera.lookAt(P(...c.look));
+  if (c.roll) camera.rotateZ(c.roll);
+  composer.render(); R.getContext().finish();
+  return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))));
+};
+window.grab = () => R.domElement.toDataURL('image/png');
+window.ready0 = true;
+</script></body></html>
