@@ -25,6 +25,8 @@ Do not add text, people, watermarks or extra walls. Do not change the room layou
 ## 1. מהכניסה לכיוון חדר המדרגות
 תמונת ייחוס: `render_entrance_to_stairs.png`
 
+![render_entrance_to_stairs.png](render_entrance_to_stairs.png)
+
 ```
 Camera: standing just inside the front door, looking diagonally toward the staircase area. 
 Left: a kitchen with a long white quartz island and four black metal bar stools, large window in the far wall above the sink with a garden view. 
@@ -37,6 +39,8 @@ Warm, welcoming entrance mood, daylight from the right side.
 ## 2. מהסלון – לכיוון המדרגות והמטבח
 תמונת ייחוס: `render_living_to_arch.png`
 
+![render_living_to_arch.png](render_living_to_arch.png)
+
 ```
 Camera: standing in the north-east corner of the living room at eye level, looking diagonally across the open space toward the south-west. 
 Foreground: a cream boucle L-shaped sofa with cushions, a low oak coffee table with books and a ceramic vase, a soft wool rug. 
@@ -47,6 +51,8 @@ Bright, airy, family living atmosphere.
 
 ## 3. מהסלון – לכיוון פינת האוכל והכניסה
 תמונת ייחוס: `render_living_to_dining.png`
+
+![render_living_to_dining.png](render_living_to_dining.png)
 
 ```
 Camera: standing near the east side of the living room next to the floor-to-ceiling sliding glass doors (left side of the frame, showing the garden and a wooden deck outside), looking south-west toward the dining area and the entrance. 
@@ -59,6 +65,8 @@ Sunlight patches on the floor, calm and spacious.
 ## 4. מהמטבח – לכיוון החלון
 תמונת ייחוס: `render_kitchen_to_window.png`
 
+![render_kitchen_to_window.png](render_kitchen_to_window.png)
+
 ```
 Camera: standing in the kitchen at its east end, looking west along the length of the room. 
 Right: the long white quartz island (about 2.6 m) with a waterfall edge, three or four black bar stools, fruit bowl and a cutting board. 
@@ -69,6 +77,8 @@ Clean, bright, cooking-ready kitchen, subtle reflections on the countertops.
 
 ## 5. מהמטבח – לכיוון הסלון
 תמונת ייחוס: `render_kitchen_to_living.png`
+
+![render_kitchen_to_living.png](render_kitchen_to_living.png)
 
 ```
 Camera: standing at the east edge of the kitchen, looking east across the open-plan space. 
@@ -81,6 +91,8 @@ Warm afternoon light, long soft shadows on the oak floor.
 ## 6. מפינת האוכל – לכיוון המטבח והמדרגות
 תמונת ייחוס: `render_dining_to_kitchen.png`
 
+![render_dining_to_kitchen.png](render_dining_to_kitchen.png)
+
 ```
 Camera: seated-standing viewpoint at the head of the dining table (table partially visible with plates, glasses, a vase of flowers), looking west. 
 Center: the open kitchen with the white island and black stools, the large window beyond it. 
@@ -91,6 +103,8 @@ Evening ambience: warm pendant light over the table, daylight fading in the wind
 
 ## 7. מפינת האוכל – לכיוון הסלון
 תמונת ייחוס: `render_dining_to_living.png`
+
+![render_dining_to_living.png](render_dining_to_living.png)
 
 ```
 Camera: at the south end of the oak dining table, looking north through the living room. 
