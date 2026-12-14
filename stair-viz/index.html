@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>הדמיית חדר מדרגות – וילה משפחת לוביץ'</title>
+<meta name="claude:search" content="מודל תלת-ממדי אינטראקטיבי של קומת הקרקע בווילה: חדר המדרגות, המטבח, הסלון ופינת האוכל. אפשר לעבור בין שני מבטים (מהכניסה בקו הארונות ומפינת האוכל), לסובב את המבט בגרירה וללכת בחלל עם המקלדת. נראה כמו הדמיית אדריכלות פנימית.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#1c1b19;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#f4f1ea;overflow:hidden}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  #c:active{cursor:grabbing}
+  .bar{position:fixed;top:12px;right:12px;left:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+  .bar>*{pointer-events:auto}
+  button{font:inherit;font-size:14px;padding:10px 14px;min-height:44px;border-radius:8px;border:1px solid #6b665b;background:rgba(32,30,27,.82);color:#f4f1ea;cursor:pointer;backdrop-filter:blur(6px)}
+  button:hover{background:rgba(60,56,50,.92)}
+  button[aria-pressed=true]{background:#e9e2d2;color:#1c1b19;border-color:#e9e2d2}
+  button:focus-visible,input:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+  .panel{position:fixed;bottom:12px;right:12px;left:12px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;pointer-events:none}
+  .box{pointer-events:auto;background:rgba(32,30,27,.82);border:1px solid #4a463e;border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.5;backdrop-filter:blur(6px)}
+  .box label{display:inline-flex;align-items:center;gap:8px}
+  input[type=range]{width:120px}
+  #title{font-size:15px;font-weight:600}
+  #hint{max-width:420px;color:#d8d3c6}
+  #fallback{display:none;position:fixed;inset:0;align-items:center;justify-content:center;text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="הדמיה תלת-ממדית של חדר המדרגות"></canvas>
+<div class="bar" role="toolbar" aria-label="בחירת מבט">
+  <button id="v1" aria-pressed="true">מבט 1 · מהכניסה, בקו הארונות</button>
+  <button id="v2" aria-pressed="false">מבט 2 · מפינת האוכל</button>
+  <button id="v3" aria-pressed="false">מבט על (תכנית)</button>
+</div>
+<div class="panel">
+  <div class="box" id="hint"><span id="title">מבט 1</span><br>גרירה = הסתכלות · גלגלת = זום · חיצים / WASD = הליכה בחלל</div>
+  <div class="box"><label>גובה עיניים <input id="eye" type="range" min="100" max="190" value="155"> <span id="eyev">155</span> ס״מ</label></div>
+</div>
+<div id="fallback">הדפדפן לא הצליח להפעיל WebGL, ולכן אי אפשר להציג את המודל.</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+if(typeof THREE==='undefined'){document.getElementById('fallback').style.display='flex';return;}
+
+/* ---------- יחידות: ס"מ. ציר x = מזרח (ימין בתכנית), z = דרום (מטה בתכנית), y = גובה ---------- */
+const S=0.7168;                       // פיקסל בתכנית -> ס"מ (מידות 600/550 בתכנית)
+const X=p=>(p-58)*S, Z=p=>(p-52)*S;   // פינת פנים שמאלית-עליונה = (0,0)
+const H=255, SLAB=25;                 // גובה תקרה נטו + עובי תקרת ביניים (הנחה)
+const FLOOR_TO_FLOOR=H+SLAB;          // 280 ס"מ
+const RISERS=15, RH=FLOOR_TO_FLOOR/RISERS;
+
+const canvas=document.getElementById('c');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});}
+catch(e){document.getElementById('fallback').style.display='flex';return;}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=0.85;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xcfe2f1);
+const camera=new THREE.PerspectiveCamera(66,1,4,6000);
+
+/* ---------- חומרים ---------- */
+function woodTexture(){
+  const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const pw=1024/12; // 12 קרשים לרוחב 240 ס"מ -> 20 ס"מ
+  for(let i=0;i<12;i++){
+    let x=0;
+    while(x<1024){
+      const len=300+rnd()*420;
+      const l=190+rnd()*22;
+      g.fillStyle=`rgb(${l+12},${l-22},${l-68})`;
+      g.fillRect(x,i*pw,len,pw);
+      for(let k=0;k<26;k++){g.fillStyle=`rgba(90,55,25,${0.025+rnd()*0.04})`;g.fillRect(x,i*pw+rnd()*pw,len,1+rnd()*2);}
+      g.fillStyle='rgba(60,35,15,.35)';g.fillRect(x,i*pw,len,1.5);g.fillRect(x,i*pw,1.5,pw);
+      x+=len;
+    }
+  }
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;
+  t.anisotropy=8;return t;
+}
+const floorTex=woodTexture();floorTex.repeat.set(1/240,1/240);
+const M={
+  wall:new THREE.MeshStandardMaterial({color:0xe8e4da,roughness:.95}),
+  ceil:new THREE.MeshStandardMaterial({color:0xf4f2ec,roughness:1,side:THREE.DoubleSide}),
+  floor:new THREE.MeshStandardMaterial({map:floorTex,roughness:.55,side:THREE.DoubleSide}),
+  oak:new THREE.MeshStandardMaterial({color:0xc58f56,roughness:.5}),
+  white:new THREE.MeshStandardMaterial({color:0xf7f6f2,roughness:.45}),
+  stairBody:new THREE.MeshStandardMaterial({color:0xefece5,roughness:.9}),
+  dark:new THREE.MeshStandardMaterial({color:0x2c2e31,roughness:.5,metalness:.3}),
+  steel:new THREE.MeshStandardMaterial({color:0x303234,roughness:.35,metalness:.7}),
+  glass:new THREE.MeshPhysicalMaterial({color:0xcfe4ee,roughness:.05,transmission:0,transparent:true,opacity:.22,side:THREE.DoubleSide}),
+  stone:new THREE.MeshStandardMaterial({color:0xe4e1da,roughness:.35}),
+  fabric:new THREE.MeshStandardMaterial({color:0xb7b0a2,roughness:1}),
+  fabric2:new THREE.MeshStandardMaterial({color:0x6f7a6c,roughness:1}),
+  gray:new THREE.MeshStandardMaterial({color:0x8c8c88,roughness:.8}),
+  lawn:new THREE.MeshStandardMaterial({color:0x8fae85,roughness:1}),
+  paving:new THREE.MeshStandardMaterial({color:0xcfcbc1,roughness:1}),
+  light:new THREE.MeshBasicMaterial({color:0xfff4d6}),
+  handle:new THREE.MeshStandardMaterial({color:0x9a9a9a,roughness:.3,metalness:.8}),
+  cabinet:new THREE.MeshStandardMaterial({color:0xe9e6df,roughness:.4}),
+  cabinetDk:new THREE.MeshStandardMaterial({color:0x4a4f55,roughness:.45})
+};
+
+/* ---------- עזרים ---------- */
+const root=new THREE.Group();scene.add(root);
+function box(x1,z1,x2,z2,h,mat,y0=0,opts={}){      // קואורדינטות בפיקסלים של התכנית
+  const w=Math.abs(X(x2)-X(x1)),d=Math.abs(Z(z2)-Z(z1));
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  m.position.set((X(x1)+X(x2))/2,y0+h/2,(Z(z1)+Z(z2))/2);
+  m.castShadow=opts.cast!==false;m.receiveShadow=true;root.add(m);return m;
+}
+function cbox(cx,cy,cz,w,h,d,mat,cast=true){        // מרכז וגודל בס"מ
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  m.position.set(cx,cy,cz);m.castShadow=cast;m.receiveShadow=true;root.add(m);return m;
+}
+function cyl(cx,cy,cz,r,h,mat,seg=20){
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),mat);
+  m.position.set(cx,cy,cz);m.castShadow=true;m.receiveShadow=true;root.add(m);return m;
+}
+const wallBox=(a,b,c,d,h=H,y0=0,mat=M.wall)=>box(a,b,c,d,h,mat,y0);
+
+/* ---------- רצפה ---------- */
+(function(){
+  const sh=new THREE.Shape();
+  const pts=[[58,52],[1505,52],[1505,1298],[820,1298],[820,1485],[58,1485]];
+  pts.forEach((p,i)=>{const x=X(p[0]),z=Z(p[1]);i?sh.lineTo(x,z):sh.moveTo(x,z);});
+  const g=new THREE.ShapeGeometry(sh);g.rotateX(Math.PI/2);       // XY -> XZ
+  const uv=g.attributes.uv,pos=g.attributes.position;
+  for(let i=0;i<uv.count;i++)uv.setXY(i,pos.getX(i),pos.getZ(i));
+  const m=new THREE.Mesh(g,M.floor);m.position.y=0.2;m.receiveShadow=true;root.add(m);
+})();
+
+/* ---------- סביבה חיצונית ---------- */
+(function(){
+  const g=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000),M.lawn);g.rotation.x=-Math.PI/2;g.position.y=-1;g.receiveShadow=true;root.add(g);
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(420,1250),M.paving);p.rotation.x=-Math.PI/2;p.position.set(X(1540)+210,-.5,Z(52)+560);p.receiveShadow=true;root.add(p);
+  const p2=new THREE.Mesh(new THREE.PlaneGeometry(1500,400),M.paving);p2.rotation.x=-Math.PI/2;p2.position.set(X(1540)-180,-.5,Z(1520)+230);p2.receiveShadow=true;root.add(p2);
+})();
+
+/* ---------- קירות חוץ ---------- */
+const WT=0;                                                   // y0
+wallBox(22,22,1540,52);                                        // צפון
+wallBox(22,22,58,1520);                                        // מערב
+// מערב: חלונות מטבח וחדר שינה
+// (מוצגים כזכוכית בתוך הקיר הקיים – נחתכים ויזואלית ע"י מסגרת)
+function windowPane(x1,z1,x2,z2,y0,h){
+  box(x1,z1,x2,z2,h,M.glass,y0,{cast:false});
+  const horiz=Math.abs(x2-x1)>Math.abs(z2-z1);
+  // מסגרת דקה
+  const t=3;
+  if(horiz){
+    box(x1,z1,x2,z2,t,M.dark,y0);box(x1,z1,x2,z2,t,M.dark,y0+h-t);
+    for(let i=0;i<=3;i++){const xx=x1+(x2-x1)*i/3;box(xx-2,z1,xx+2,z2,h,M.dark,y0);}
+  }else{
+    box(x1,z1,x2,z2,t,M.dark,y0);box(x1,z1,x2,z2,t,M.dark,y0+h-t);
+    for(let i=0;i<=3;i++){const zz=z1+(z2-z1)*i/3;box(x1,zz-2,x2,zz+2,h,M.dark,y0);}
+  }
+}
+// קיר מזרח: אטום / חלון / אטום / חלון / אטום
+wallBox(1505,52,1540,165);wallBox(1505,565,1540,750);wallBox(1505,1150,1540,1333);
+for(const [a,b] of [[165,565],[750,1150]]){
+  wallBox(1505,a,1540,b,28);                                   // אדן נמוך
+  wallBox(1505,a,1540,b,H-236,236);
+  windowPane(1512,a,1534,b,28,208);
+}
+// קיר דרום (כניסה): אטום | דלת | אטום | חלון ספסל | אטום
+wallBox(820,1298,890,1333);
+wallBox(1062,1298,1183,1333);
+wallBox(1183,1298,1448,1333,100);wallBox(1183,1298,1448,1333,H-210,210);windowPane(1190,1305,1440,1326,100,110);
+wallBox(1448,1298,1540,1333);
+wallBox(890,1298,1062,1333,H-225,225);                         // משקוף מעל הדלת
+// דלת כניסה (סגורה): כנף 100 + חלון צד
+box(905,1308,1062,1322,222,M.dark,0);
+for(const z of [0]){const m=box(1040,1296,1046,1300,0.1,M.handle,100);}
+cbox(X(1048),100,Z(1294),2,90,2,M.handle);
+// מטבח – קירות
+wallBox(820,1298,855,1520);
+wallBox(22,1485,148,1520);wallBox(412,1485,855,1520);
+wallBox(148,1485,412,1520,90);wallBox(148,1485,412,1520,H-220,220);windowPane(155,1492,405,1513,90,130);
+// מערב – חלונות מטבח וחדר שינה (קיר נמוך+עליון, זכוכית)
+wallBox(22,1015,58,1415,90);wallBox(22,1015,58,1415,H-220,220);windowPane(30,1022,52,1408,90,130);
+wallBox(22,145,58,445,90);wallBox(22,145,58,445,H-220,220);windowPane(30,152,52,438,90,130);
+
+/* ---------- ארונות הכניסה (קו הארונות) ---------- */
+(function(){
+  box(835,1210,890,1298,238,M.cabinet,0);                      // ארון גבוה שמאל לדלת
+  box(1062,1210,1105,1298,238,M.cabinet,0);                    // ארון ימין לדלת
+  // חריצי דלתות + ידיות
+  const fx=X(835),fz=Z(1210)-.6;
+  cbox((X(835)+X(890))/2,120,fz,0.8,230,.6,M.gray,false);
+  cbox((X(835)+X(890))/2+9,115,fz-1,1.5,40,1.2,M.handle,false);
+  cbox((X(1062)+X(1105))/2,120,Z(1210)-.6,0.8,230,.6,M.gray,false);
+  // ספסל כניסה
+  box(1118,1218,1505,1298,44,M.oak,0);
+  box(1118,1218,1505,1298,6,M.white,44);
+})();
+
+/* ---------- ארונות לאורך קיר (קו הארונות) + מסדרון ---------- */
+wallBox(785,432,840,730);                                       // גוף הארונות
+(function(){
+  // דלתות ארונות על הפן המערבי (פונה למסדרון / חדר המדרגות)
+  const zA=Z(432),zB=Z(730),n=4,x=X(785)-.8;
+  for(let i=0;i<n;i++){
+    const z0=zA+(zB-zA)*i/n,z1=zA+(zB-zA)*(i+1)/n;
+    cbox(x,120,(z0+z1)/2,1.2,238,(z1-z0)-1.2,M.cabinet,false);
+    cbox(x-1.4,110,z1-8,1.4,40,1.5,M.handle,false);
+  }
+})();
+// אחסנה (צפון)
+wallBox(620,52,648,430);wallBox(825,52,840,430);
+wallBox(648,420,785,432,H,0);                                   // קיר דרומי
+wallBox(648,420,660,432);wallBox(750,420,785,432);
+box(660,423,750,429,225,M.white,0);                             // דלת אחסנה
+wallBox(660,420,750,432,H-225,225);
+// חדר שינה – קיר מזרחי + דלת
+wallBox(535,420,650,440);
+wallBox(535,432,550,575,H-225,225);
+box(536,440,549,575,225,M.white,0);
+// קירות שירותים/רחצה/חדר מדרגות
+wallBox(58,573,295,590);
+wallBox(280,573,295,980);                                       // קיר המקלחת (מערב לחדר המדרגות)
+wallBox(58,965,293,980);
+wallBox(425,573,648,590);
+wallBox(425,573,440,730);
+wallBox(632,573,648,730);
+box(631,595,648,715,225,M.white,0).position.x+=0;               // דלת שירותים (פן מזרחי)
+wallBox(425,718,648,730);                                       // חזית השירותים
+
+/* ---------- תקרת ביניים (עם פתח לגרם המדרגות) ---------- */
+let slab;
+(function(){
+  const sh=new THREE.Shape();
+  [[58,52],[1505,52],[1505,1298],[820,1298],[820,1485],[58,1485]].forEach((p,i)=>{const x=X(p[0]),z=Z(p[1]);i?sh.lineTo(x,z):sh.moveTo(x,z);});
+  const hole=new THREE.Path();
+  [[295,575],[295,980],[425,980],[425,575]].forEach((p,i)=>{const x=X(p[0]),z=Z(p[1]);i?hole.lineTo(x,z):hole.moveTo(x,z);});
+  sh.holes.push(hole);
+  const g=new THREE.ExtrudeGeometry(sh,{depth:SLAB,bevelEnabled:false});g.rotateX(Math.PI/2);
+  slab=new THREE.Mesh(g,M.ceil);slab.position.y=H+SLAB;slab.castShadow=true;slab.receiveShadow=true;root.add(slab);
+})();
+
+/* ---------- גרם המדרגות (L: זרוע מערבה, פודסט, זרוע צפונה) ---------- */
+const stairGroup=new THREE.Group();root.add(stairGroup);
+function stepBox(x1,z1,x2,z2,top){
+  const b=box(x1,z1,x2,z2,top-4,M.stairBody,0);
+  const t=box(x1,z1,x2,z2,4,M.oak,top-4);
+  const t2=box(x1,z1,x2,z2,0.1,M.oak,top);t2.visible=false;
+}
+const E0=658,TW=(658-425.2)/6;
+const stepEdge=k=>E0-k*TW;
+for(let i=1;i<=6;i++)stepBox(stepEdge(i),850,stepEdge(i-1),980,i*RH);
+stepBox(295,850,425.2,980,7*RH);                                // פודסט
+const BZ=(850-575)/7;
+for(let j=8;j<=14;j++){const a=850-(j-8)*BZ,b=850-(j-7)*BZ;stepBox(295,b,425.2,a,j*RH);}
+box(295,575,425.2,575+BZ*0.0+1,H,M.wall,0).visible=false;
+// מעקה זכוכית + מאחז יד
+function rod(p0,p1,r,mat){
+  const d=new THREE.Vector3().subVectors(p1,p0),len=d.length();
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,12),mat);
+  m.position.copy(p0).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
+  m.castShadow=true;root.add(m);return m;
+}
+const GH=92;
+// זרוע A – קצה צפוני (z=850)
+(function(){
+  const zz=Z(850)+1.5;
+  for(let i=1;i<=6;i++){
+    const xa=X(stepEdge(i)),xb=X(stepEdge(i-1)),top=i*RH;
+    cbox((xa+xb)/2,top+GH/2,zz,Math.abs(xb-xa)-1,GH,1,M.glass,false);
+    cbox(xb-1,top+GH/2,zz,2.4,GH,2.4,M.steel);
+  }
+  const P0=new THREE.Vector3(X(658),RH+GH,zz),P1=new THREE.Vector3(X(425.2),7*RH+GH,zz);
+  rod(P0,P1,2,M.steel);
+  // פודסט + זרוע B – קצה מזרחי (x=425) עד לקיר השירותים
+  const xx=X(425.2)-1.5;
+  for(let j=7;j<=10;j++){
+    let za,zb;
+    if(j===7){za=Z(980);zb=Z(850);}else{za=Z(850-(j-8)*BZ);zb=Z(850-(j-7)*BZ);}
+    const zc=(za+zb)/2;
+    const zlo=Math.max(Math.min(za,zb),Z(730)),zhi=Math.max(za,zb);
+    if(zhi<=zlo)continue;
+    cbox(xx,j*RH+GH/2,(zlo+zhi)/2,1,GH,(zhi-zlo)-1,M.glass,false);
+  }
+  const Q0=new THREE.Vector3(X(425.2)-1.5,7*RH+GH,Z(850)),Q1=new THREE.Vector3(X(425.2)-1.5,10*RH+GH+RH*0.8,Z(730));
+  rod(Q0,Q1,2,M.steel);
+  cbox(X(425.2)-1.5,7*RH+GH/2,Z(850),2.4,GH,2.4,M.steel);
+  cbox(X(425.2)-1.5,10*RH+GH/2+4,Z(730)+2,2.4,GH,2.4,M.steel);
+})();
+// קורת מדרגות/צד דרומי (הקו העבה בתכנית) – לוח לבן כלפי המטבח
+box(293,965,660,980,7*RH,M.white,0,{cast:false}).visible=false;
+
+/* ---------- מטבח ---------- */
+(function(){
+  // ארון מטבח בקיר הדרומי
+  box(215,1405,438,1485,90,M.cabinet,0);box(215,1405,438,1485,3,M.stone,90);
+  box(520,1405,655,1485,90,M.cabinet,0);box(520,1405,655,1485,3,M.stone,90);
+  box(525,1415,650,1478,2,M.steel,92.5);                         // כיור
+  box(218,1415,340,1478,1,M.dark,93);                           // כיריים
+  box(438,1405,520,1485,235,M.cabinetDk,0);                     // יחידה גבוהה / מקרר
+  box(655,1405,820,1485,235,M.cabinetDk,0);                     // ארונות גבוהים
+  // ארון בקיר המערבי
+  box(58,985,140,1405,90,M.cabinet,0);box(58,985,140,1405,3,M.stone,90);
+  box(75,1082,130,1220,1.5,M.steel,92.5);
+  // אי
+  box(292,1118,625,1248,89,M.cabinet,0);box(285,1114,632,1253,4,M.stone,89);
+  // כסאות בר
+  const stool=(px,pz)=>{
+    const x=X(px),z=Z(pz);
+    cyl(x,66,z,17,4,M.oak);cyl(x,33,z,2,66,M.steel);cyl(x,1.5,z,14,3,M.steel);
+  };
+  [355,433,508,585].forEach(px=>stool(px,1088));
+  [1145,1213].forEach(pz=>stool(650,pz));
+})();
+
+/* ---------- סלון ופינת אוכל ---------- */
+(function(){
+  const rug=box(893,124,1410,590,.6,new THREE.MeshStandardMaterial({color:0xd8d2c4,roughness:1}),0.2);rug.castShadow=false;
+  // ספה צפונית
+  box(990,65,1315,190,42,M.fabric,0);box(990,65,1315,90,85,M.fabric,0);
+  // ספה L ליד קיר הארונות
+  box(850,272,975,690,42,M.fabric,0);box(850,272,880,690,85,M.fabric,0);
+  box(850,572,1070,663,42,M.fabric,0);
+  // שולחן סלון
+  box(1076,301,1213,427,36,M.oak,0);
+  // כורסאות
+  for(const z0 of [252,390]){box(1348,z0,1458,z0+110,42,M.fabric2,0);box(1428,z0,1458,z0+110,82,M.fabric2,0);}
+  // שולחן אוכל
+  box(1225,852,1365,1115,5,M.oak,72);
+  for(const [a,b] of [[1235,862],[1345,862],[1235,1100],[1345,1100]])box(a,b,a+10,b+10,72,M.dark,0);
+  // כיסאות
+  const chair=(px0,pz0,sideW)=>{
+    box(px0,pz0,px0+45,pz0+57,4,M.fabric2,43);
+    box(px0,pz0,px0+45,pz0+57,43,M.dark,0).scale.set(.06,1,.06);
+    const bx=sideW?px0:px0+36;
+    box(bx,pz0,bx+9,pz0+57,48,M.fabric2,43);
+  };
+  [868,955,1040].forEach(z=>{chair(1180,z,true);chair(1365,z,false);});
+})();
+
+/* ---------- תאורה ---------- */
+const hemi=new THREE.HemisphereLight(0xe4eeff,0xd8c3a0,0.45);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff0d8,1.7);
+sun.position.set(X(1505)+1400,1000,Z(700)+500);sun.target.position.set(X(820),0,Z(700));
+sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+Object.assign(sun.shadow.camera,{left:-1300,right:1300,top:1300,bottom:-1300,near:100,far:4000});
+sun.shadow.bias=-0.0006;sun.shadow.normalBias=1.2;
+scene.add(sun,sun.target);
+[[300,200],[560,250],[780,200],[300,650],[620,780],[820,520],[820,150],[480,880]].forEach(([x,z])=>{
+  const l=new THREE.PointLight(0xfff0d9,0.28,900,1.4);l.position.set(x,H-30,z);scene.add(l);
+  cyl(x,H-.6,z,6,1.2,M.light,20);
+});
+const stairLight=new THREE.PointLight(0xffe6c0,0.5,600,1.5);stairLight.position.set(X(360),H-20,Z(880));scene.add(stairLight);
+
+/* ---------- מצלמה ובקרה ---------- */
+const eyeInput=document.getElementById('eye'),eyeVal=document.getElementById('eyev'),titleEl=document.getElementById('title');
+const VIEWS={
+  1:{name:'מבט 1 · מהכניסה, בקו הארונות – אל חדר המדרגות',pos:[X(862),null,Z(1190)],look:[X(470),115,Z(800)],fov:68},
+  2:{name:'מבט 2 · מפינת האוכל – אל חדר המדרגות',pos:[X(1120),null,Z(1005)],look:[X(430),110,Z(880)],fov:68},
+  3:{name:'מבט על – תכנית',pos:[X(740),1550,Z(760)],look:[X(740),0,Z(740)-1],fov:55,top:true}
+};
+let cur=1,yaw=0,pitch=0,eye=155;const pos=new THREE.Vector3();
+function poseFor(v){
+  const p=new THREE.Vector3(v.pos[0],v.pos[1]===null?eye:v.pos[1],v.pos[2]);
+  const t=new THREE.Vector3(...v.look),d=t.clone().sub(p);
+  return {p,yaw:Math.atan2(-d.x,-d.z),pitch:Math.atan2(d.y,Math.hypot(d.x,d.z)),fov:v.fov};
+}
+let tween=null;
+function setView(n,instant){
+  cur=n;const v=VIEWS[n],tp=poseFor(v);
+  ['v1','v2','v3'].forEach((id,i)=>document.getElementById(id).setAttribute('aria-pressed',String(i+1===n)));
+  titleEl.textContent=v.name;slab.visible=!v.top;
+  if(instant){pos.copy(tp.p);yaw=tp.yaw;pitch=tp.pitch;camera.fov=tp.fov;camera.updateProjectionMatrix();return;}
+  let dy=tp.yaw-yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+  tween={t0:performance.now(),dur:900,p0:pos.clone(),y0:yaw,dy,pt0:pitch,pt1:tp.pitch,p1:tp.p,f0:camera.fov,f1:tp.fov};
+}
+function applyCam(){
+  camera.position.copy(pos);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
+}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+document.getElementById('v1').onclick=()=>setView(1);
+document.getElementById('v2').onclick=()=>setView(2);
+document.getElementById('v3').onclick=()=>setView(3);
+eyeInput.oninput=()=>{eye=+eyeInput.value;eyeVal.textContent=eye;if(cur!==3)pos.y=eye;};
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);tween=null;});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;
+  yaw+=(e.clientX-drag.x)*0.0045;pitch=Math.max(-1.3,Math.min(1.3,pitch+(e.clientY-drag.y)*0.0045));drag={x:e.clientX,y:e.clientY};});
+canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
+canvas.addEventListener('wheel',e=>{e.preventDefault();camera.fov=Math.max(35,Math.min(95,camera.fov+e.deltaY*0.03));camera.updateProjectionMatrix();},{passive:false});
+const keys={};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow'))e.preventDefault();});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(tween){
+    let k=Math.min(1,(now-tween.t0)/tween.dur);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    pos.lerpVectors(tween.p0,tween.p1,e);yaw=tween.y0+tween.dy*e;pitch=tween.pt0+(tween.pt1-tween.pt0)*e;
+    camera.fov=tween.f0+(tween.f1-tween.f0)*e;camera.updateProjectionMatrix();
+    if(k>=1)tween=null;
+  }else if(cur!==3){
+    const sp=190*dt;let f=0,r=0;
+    if(keys['w']||keys['arrowup'])f++;if(keys['s']||keys['arrowdown'])f--;
+    if(keys['d'])r++;if(keys['a'])r--;
+    if(keys['arrowleft'])yaw+=1.4*dt;if(keys['arrowright'])yaw-=1.4*dt;
+    if(f||r){
+      pos.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*sp;pos.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*sp;
+      pos.x=Math.max(25,Math.min(X(1495),pos.x));pos.z=Math.max(25,Math.min(pos.x<X(815)?Z(1478):Z(1290),pos.z));
+    }
+  }
+  applyCam();renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+setView(1,true);requestAnimationFrame(frame);
+window.__setView=n=>setView(n,true);
+})();
+</script>
+</body>
+</html>
