@@ -86,8 +86,8 @@ function woodTexture(){
 }
 const floorTex=woodTexture();floorTex.repeat.set(1/240,1/240);
 const M={
-  wall:new THREE.MeshStandardMaterial({color:0xe8e4da,roughness:.95}),
-  ceil:new THREE.MeshStandardMaterial({color:0xf4f2ec,roughness:1,side:THREE.DoubleSide}),
+  wall:new THREE.MeshStandardMaterial({color:0xc4bfb3,roughness:.95}),
+  ceil:new THREE.MeshStandardMaterial({color:0xdcd9d1,roughness:1,side:THREE.DoubleSide}),
   floor:new THREE.MeshStandardMaterial({map:floorTex,roughness:.55,side:THREE.DoubleSide}),
   oak:new THREE.MeshStandardMaterial({color:0xc58f56,roughness:.5}),
   white:new THREE.MeshStandardMaterial({color:0xf7f6f2,roughness:.45}),
@@ -290,6 +290,17 @@ const GH=92;
   rod(Q0,Q1,2,M.steel);
   cbox(X(425.2)-1.5,7*RH+GH/2,Z(850),2.4,GH,2.4,M.steel);
   cbox(X(425.2)-1.5,10*RH+GH/2+4,Z(730)+2,2.4,GH,2.4,M.steel);
+})();
+// מעקה בנוי (קיר נמוך משופע) בצד הדרומי של הגרם – הצד השמאלי במבט מהכניסה
+(function(){
+  const x0=X(658),x1=X(425.2),x2=X(295),top=7*RH+GH;
+  const sh=new THREE.Shape();
+  sh.moveTo(x2,0);sh.lineTo(x0,0);sh.lineTo(x0,RH+GH);sh.lineTo(x1,top);sh.lineTo(x2,top);sh.closePath();
+  const g=new THREE.ExtrudeGeometry(sh,{depth:11,bevelEnabled:false});
+  const m=new THREE.Mesh(g,M.wall);m.position.z=Z(980)-11;m.castShadow=m.receiveShadow=true;root.add(m);
+  const cap=new THREE.Mesh(new THREE.ExtrudeGeometry((()=>{const c=new THREE.Shape();c.moveTo(x0,RH+GH);c.lineTo(x1,top);c.lineTo(x1,top+3);c.lineTo(x0,RH+GH+3);return c;})(),{depth:13,bevelEnabled:false}),M.oak);
+  cap.position.z=Z(980)-12;cap.castShadow=true;root.add(cap);
+  const cap2=new THREE.Mesh(new THREE.BoxGeometry(x1-x2,3,13),M.oak);cap2.position.set((x1+x2)/2,top+1.5,Z(980)-5.5);cap2.castShadow=true;root.add(cap2);
 })();
 // קורת מדרגות/צד דרומי (הקו העבה בתכנית) – לוח לבן כלפי המטבח
 box(293,965,660,980,7*RH,M.white,0,{cast:false}).visible=false;
