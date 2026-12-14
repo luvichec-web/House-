@@ -224,13 +224,15 @@ wallBox(535,432,550,575,H-225,225);
 box(536,440,549,575,225,M.white,0);
 // קירות שירותים/רחצה/חדר מדרגות
 wallBox(58,573,295,590);
-wallBox(280,573,295,980);                                       // קיר המקלחת (מערב לחדר המדרגות)
+wallBox(280,573,295,980,280);                                       // קיר המקלחת (מערב לחדר המדרגות)
 wallBox(58,965,293,980);
-wallBox(425,573,648,590);
-wallBox(425,573,440,730);
+wallBox(295,573,425,590,280);                                   // קיר צפוני מעל הפודסט העליון
+wallBox(425,573,542,590,200);wallBox(542,573,648,590);          // שירותים: קיר נמוך מתחת לגרם הפתוח
+wallBox(425,573,440,730,200);
 wallBox(632,573,648,730);
+box(425,573,648,730,5,M.wall,196);                              // תקרת השירותים
 box(631,595,648,715,225,M.white,0).position.x+=0;               // דלת שירותים (פן מזרחי)
-wallBox(425,718,648,730);                                       // חזית השירותים
+wallBox(425,718,542,730,200);wallBox(542,718,648,730);                                       // חזית השירותים
 
 /* ---------- תקרת ביניים (עם פתח לגרם המדרגות) ---------- */
 let slab;
@@ -238,7 +240,7 @@ let slab;
   const sh=new THREE.Shape();
   [[58,52],[1505,52],[1505,1298],[820,1298],[820,1485],[58,1485]].forEach((p,i)=>{const x=X(p[0]),z=Z(p[1]);i?sh.lineTo(x,z):sh.moveTo(x,z);});
   const hole=new THREE.Path();
-  [[295,575],[295,980],[425,980],[425,575]].forEach((p,i)=>{const x=X(p[0]),z=Z(p[1]);i?hole.lineTo(x,z):hole.moveTo(x,z);});
+  [[295,575],[295,980],[660,980],[660,732],[542,732],[542,575]].forEach((p,i)=>{const x=X(p[0]),z=Z(p[1]);i?hole.lineTo(x,z):hole.moveTo(x,z);});
   sh.holes.push(hole);
   const g=new THREE.ExtrudeGeometry(sh,{depth:SLAB,bevelEnabled:false});g.rotateX(Math.PI/2);
   slab=new THREE.Mesh(g,M.ceil);slab.position.y=H+SLAB;slab.castShadow=true;slab.receiveShadow=true;root.add(slab);
@@ -253,43 +255,61 @@ function stepBox(x1,z1,x2,z2,top){
 }
 const E0=658,TW=(658-425.2)/6;
 const stepEdge=k=>E0-k*TW;
-for(let i=1;i<=6;i++)stepBox(stepEdge(i),850,stepEdge(i-1),980,i*RH);
-stepBox(295,850,425.2,980,7*RH);                                // פודסט
-const BZ=(850-575)/7;
-for(let j=8;j<=14;j++){const a=850-(j-8)*BZ,b=850-(j-7)*BZ;stepBox(295,b,425.2,a,j*RH);}
-box(295,575,425.2,575+BZ*0.0+1,H,M.wall,0).visible=false;
-// מעקה זכוכית + מאחז יד
+for(let i=1;i<=6;i++)stepBox(stepEdge(i),850,stepEdge(i-1),980,i*RH);   // 6 מדרגות מערבה
+stepBox(295,850,425.2,980,7*RH);                                         // פודסט תחתון
+const BZ=(850-575)/7;                                                    // 3 מדרגות צפונה
+for(let j=8;j<=10;j++){const a=850-(j-8)*BZ,b=850-(j-7)*BZ;stepBox(295,b,425.2,a,j*RH);}
+// פודסט עליון (לוח פתוח מתחת) + גרם פתוח מעל השירותים, מדרגות צפות על שתי קורות פלדה
+box(295,575,425.2,732,10,M.stairBody,11*RH-14);box(295,575,425.2,732,4,M.oak,11*RH-4);
+const CW=39;
+for(let k=12;k<=14;k++){const a=425.2+(k-12)*CW;box(a,590,a+CW,718,5,M.oak,k*RH-5);}
 function rod(p0,p1,r,mat){
   const d=new THREE.Vector3().subVectors(p1,p0),len=d.length();
   const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,12),mat);
   m.position.copy(p0).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
   m.castShadow=true;root.add(m);return m;
 }
+const V=(px,y,pz)=>new THREE.Vector3(X(px),y,Z(pz));
+const Lc=px=>12*RH-8+(px-444.7)/CW*RH;
+for(const zz of [592,716])rod(V(425.2,Lc(425.2),zz),V(542,Lc(542),zz),3.2,M.steel);
 const GH=92;
-// זרוע A – קצה צפוני (z=850)
+function glassRun(a,b){                          // זכוכית אנכית בין שתי נקודות (y = גובה התחלה של המעקה)
+  const d=new THREE.Vector3().subVectors(b,a);d.y=0;const len=d.length();if(len<1)return;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(len,GH,1),M.glass);
+  m.position.set((a.x+b.x)/2,(a.y+b.y)/2-GH/2+GH/2,(a.z+b.z)/2);m.rotation.y=-Math.atan2(d.z,d.x);root.add(m);
+}
+function post(p){cbox(p.x,p.y+GH/2,p.z,2.4,GH,2.4,M.steel);}
+function railPath(pts,glass=true){               // pts: נקודות של משטח המדרגה (קצה); מעקה עם זכוכית ומאחז יד
+  pts.forEach(post);
+  for(let i=0;i<pts.length-1;i++){
+    const a=pts[i].clone(),b=pts[i+1].clone();
+    // זכוכית מדורגת – פאנל לכל מקטע בגובה הנמוך מבין שתי נקודותיו
+    if(glass){const lo=a.y<b.y?a:b;const g=new THREE.Vector3(Math.abs(b.x-a.x)>Math.abs(b.z-a.z)?0:0,0,0);
+      glassRun(new THREE.Vector3(a.x,lo.y+GH/2,a.z),new THREE.Vector3(b.x,lo.y+GH/2,b.z));}
+    rod(a.clone().add(new THREE.Vector3(0,GH,0)),b.clone().add(new THREE.Vector3(0,GH,0)),2,M.steel);
+  }
+}
+// זרוע ראשונה – קצה צפוני, עם נקודות לכל מדרגה
 (function(){
-  const zz=Z(850)+1.5;
-  for(let i=1;i<=6;i++){
-    const xa=X(stepEdge(i)),xb=X(stepEdge(i-1)),top=i*RH;
-    cbox((xa+xb)/2,top+GH/2,zz,Math.abs(xb-xa)-1,GH,1,M.glass,false);
-    cbox(xb-1,top+GH/2,zz,2.4,GH,2.4,M.steel);
-  }
-  const P0=new THREE.Vector3(X(658),RH+GH,zz),P1=new THREE.Vector3(X(425.2),7*RH+GH,zz);
-  rod(P0,P1,2,M.steel);
-  // פודסט + זרוע B – קצה מזרחי (x=425) עד לקיר השירותים
-  const xx=X(425.2)-1.5;
-  for(let j=7;j<=10;j++){
-    let za,zb;
-    if(j===7){za=Z(980);zb=Z(850);}else{za=Z(850-(j-8)*BZ);zb=Z(850-(j-7)*BZ);}
-    const zc=(za+zb)/2;
-    const zlo=Math.max(Math.min(za,zb),Z(730)),zhi=Math.max(za,zb);
-    if(zhi<=zlo)continue;
-    cbox(xx,j*RH+GH/2,(zlo+zhi)/2,1,GH,(zhi-zlo)-1,M.glass,false);
-  }
-  const Q0=new THREE.Vector3(X(425.2)-1.5,7*RH+GH,Z(850)),Q1=new THREE.Vector3(X(425.2)-1.5,10*RH+GH+RH*0.8,Z(730));
-  rod(Q0,Q1,2,M.steel);
-  cbox(X(425.2)-1.5,7*RH+GH/2,Z(850),2.4,GH,2.4,M.steel);
-  cbox(X(425.2)-1.5,10*RH+GH/2+4,Z(730)+2,2.4,GH,2.4,M.steel);
+  const zz=850+1.5/S;const pts=[];
+  for(let i=0;i<=6;i++)pts.push(V(stepEdge(i),(i+1)*RH,zz));
+  railPath(pts);
+  // 3 המדרגות לצפון – קצה מזרחי (x=425)
+  const xx=425.2-1.5/S,p2=[];
+  for(let j=0;j<=3;j++)p2.push(V(xx,(8+j)*RH,850-j*BZ));
+  p2[0].y=8*RH;railPath(p2);
+  // המשך: צד דרומי של הגרם מעל השירותים
+  const c=[V(xx,11*RH,718),V(425.2,12*RH,716)];for(let k=1;k<=3;k++)c.push(V(425.2+k*CW,(12+k)*RH,716));
+  railPath(c);
+  // צד צפוני של הגרם מעל השירותים
+  const n=[V(425.2,12*RH,592)];for(let k=1;k<=3;k++)n.push(V(425.2+k*CW,(12+k)*RH,592));
+  railPath(n);
+  // מעקה בקצה הפתח בקומה העליונה
+  const up=[V(542,280,732),V(660,280,732),V(660,280,980),V(295,280,980)];
+  for(let i=0;i<up.length;i++){post(up[i]);}
+  for(let i=0;i<up.length-1;i++){rod(up[i].clone().add(new THREE.Vector3(0,100,0)),up[i+1].clone().add(new THREE.Vector3(0,100,0)),2,M.steel);
+    const a=up[i],b=up[i+1];const dd=new THREE.Vector3().subVectors(b,a);
+    const m=new THREE.Mesh(new THREE.BoxGeometry(dd.length(),100,1),M.glass);m.position.set((a.x+b.x)/2,330,(a.z+b.z)/2);m.rotation.y=-Math.atan2(dd.z,dd.x);root.add(m);}
 })();
 // מעקה בנוי (קיר נמוך משופע) בצד הדרומי של הגרם – הצד השמאלי במבט מהכניסה
 (function(){
@@ -367,6 +387,18 @@ scene.add(sun,sun.target);
 });
 const stairLight=new THREE.PointLight(0xffe6c0,0.5,600,1.5);stairLight.position.set(X(360),H-20,Z(880));scene.add(stairLight);
 
+/* ---------- קומה עליונה (קליפה בלבד – יוצרת את החלל הכפול מעל גרם המדרגות) ---------- */
+const upper=new THREE.Group();root.add(upper);
+(function(){
+  const y0=H+SLAB,h=260,mk=(x1,z1,x2,z2)=>{const w=Math.abs(X(x2)-X(x1)),d=Math.abs(Z(z2)-Z(z1));
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M.wall);m.position.set((X(x1)+X(x2))/2,y0+h/2,(Z(z1)+Z(z2))/2);m.castShadow=m.receiveShadow=true;upper.add(m);};
+  mk(22,22,1540,52);mk(22,22,58,1520);mk(1505,22,1540,1333);mk(22,1485,855,1520);mk(820,1298,1540,1333);mk(820,1298,855,1520);
+  const sh=new THREE.Shape();
+  [[22,22],[1540,22],[1540,1333],[855,1333],[855,1520],[22,1520]].forEach((p,i)=>{const x=X(p[0]),z=Z(p[1]);i?sh.lineTo(x,z):sh.moveTo(x,z);});
+  const g=new THREE.ExtrudeGeometry(sh,{depth:20,bevelEnabled:false});g.rotateX(Math.PI/2);
+  const r=new THREE.Mesh(g,M.ceil);r.position.y=y0+h+20;r.castShadow=true;upper.add(r);
+})();
+
 /* ---------- מצלמה ובקרה ---------- */
 const eyeInput=document.getElementById('eye'),eyeVal=document.getElementById('eyev'),titleEl=document.getElementById('title');
 const VIEWS={
@@ -384,7 +416,7 @@ let tween=null;
 function setView(n,instant){
   cur=n;const v=VIEWS[n],tp=poseFor(v);
   ['v1','v2','v3'].forEach((id,i)=>document.getElementById(id).setAttribute('aria-pressed',String(i+1===n)));
-  titleEl.textContent=v.name;slab.visible=!v.top;
+  titleEl.textContent=v.name;slab.visible=!v.top;upper.visible=!v.top;
   if(instant){pos.copy(tp.p);yaw=tp.yaw;pitch=tp.pitch;camera.fov=tp.fov;camera.updateProjectionMatrix();return;}
   let dy=tp.yaw-yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
   tween={t0:performance.now(),dur:900,p0:pos.clone(),y0:yaw,dy,pt0:pitch,pt1:tp.pitch,p1:tp.p,f0:camera.fov,f1:tp.fov};
