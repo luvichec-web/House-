@@ -97,7 +97,7 @@ rect(510, 633, 520, 951); rect(510, 633, 853, 643)
 # room 2 east wall (towards the hall / lobby / bath 2)
 rect(328, 709, 338, 1062)
 import sys
-OPT = sys.argv[1]
+ARG = sys.argv[1]; OPT = "C" if ARG in ("C1","C2") else ARG; V2 = (ARG == "C2")
 if OPT == "A":
     rect(338, 806, 510, 816); rect(338, 936, 520, 946)           # dressing room: north + south walls
 elif OPT == "C":
@@ -130,7 +130,8 @@ if OPT == "A":
     for yy in (826, 866, 906): line(328, yy, 338, yy, 1.3, "#1b2a3a")     # dressing room sliding door
     door(338, 1058, 70, (0, -1), (1, 0), (328, 988, 338, 1058))           # ensuite door
 elif OPT == "C":
-    door(338, 987, 70, (0, -1), (1, 0), (328, 917, 338, 987))             # ensuite door: upper part of the wall, hinge south so the open leaf hides the toilet
+    if V2: door(338, 930, 70, (0, -1), (1, 0), (328, 860, 338, 930))
+    else: door(338, 987, 70, (0, -1), (1, 0), (328, 917, 338, 987))             # ensuite door: upper part of the wall, hinge south so the open leaf hides the toilet
     gap(480, 965, 490, 1045)
     line(480, 965, 490, 965, 1.5, "#1b2a3a"); line(480, 1045, 490, 1045, 1.5, "#1b2a3a")
     add('<path d="M 478 1045 Q 470 1005 478 965" stroke="#777" fill="none" stroke-dasharray="4 3"/>')   # arch (shown dashed)
@@ -184,7 +185,10 @@ if OPT == "C":
     # toilet on the west wall, behind the door
     rect(338, 1005, 359, 1056, "#fff", "#333", 1.2); rect(359, 1010, 413, 1050, "#fff", "#333", 1.2); add('<ellipse cx="386" cy="1030" rx="26" ry="19" fill="none" stroke="#333"/>')   # toilet per architect: 40 wide x 75 deep (tank 51x21), against the west wall
     # vanity in front of the door (east wall, north of the arch) + basin
-    rect(338, 853, 510, 903, "#fff", "#333", 1.2); add('<ellipse cx="385" cy="878" rx="24" ry="19" fill="none" stroke="#333"/>'); add('<ellipse cx="463" cy="878" rx="24" ry="19" fill="none" stroke="#333"/>')
+    if V2:
+        rect(460, 853, 510, 948, "#fff", "#333", 1.2); add('<ellipse cx="485" cy="880" rx="18" ry="19" fill="none" stroke="#333"/>'); add('<ellipse cx="485" cy="921" rx="18" ry="19" fill="none" stroke="#333"/>')
+    else:
+        rect(338, 853, 510, 903, "#fff", "#333", 1.2); add('<ellipse cx="385" cy="878" rx="24" ry="19" fill="none" stroke="#333"/>'); add('<ellipse cx="463" cy="878" rx="24" ry="19" fill="none" stroke="#333"/>')
     # shower niche (the L extension), arched entrance on its west side; soap niche in the south jamb
     rect(490, 965, 580, 1062, "#eef4fa", "#333", 1.2); line(490, 965, 580, 1062, 0.8, "#777"); line(490, 1062, 580, 965, 0.8, "#777")
     add('<circle cx="575" cy="1006" r="5" fill="#777"/>')
@@ -229,7 +233,7 @@ elif OPT == "C":
     text(95, 676, "ארון 160×60", 11, "bold")
     text(447, 950, "מקלחת צמודה", 12, "bold"); text(447, 964, "\u202a142×209 + מקלחון 90×111\u202c", 10)
     text(545, 1030, "מקלחון 90×111", 10, "bold"); text(515, 940, "קשת 80", 10, "normal", "#555")
-    text(424, 920, "משטח כיורים 172×50", 10, "bold"); text(449, 1030, "שירותים", 10, "bold"); text(424, 830, "ארון מסדרון", 11, "bold")
+    text(*((485, 903) if V2 else (424, 920)), "98×50" if V2 else "משטח כיורים 172×50", 10, "bold"); text(449, 1030, "שירותים", 10, "bold"); text(424, 830, "ארון מסדרון", 11, "bold")
 else:
     text(190, 1042, "ח׳ 2 · יחידת הורים", 14, "bold"); text(190, 1057, "\u202a302×357\u202c · 10.8 מ״ר + נישת ארונות 160×100", 11, "normal", "#333")
     text(424, 840, "ארון מסדרון", 11, "bold")
@@ -240,4 +244,4 @@ add('<g transform="translate(-130,120) rotate(-10)"><circle r="30" fill="#fff" s
 text(-130, 175, "צפון (בקירוב)", 12, "normal", "#333")
 body = "\n".join(out)
 svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-260 -90 1470 1240" font-family="Arial, Helvetica, FreeSans, sans-serif" direction="rtl">{body}</svg>'
-open("/home/user/House-/floor1_v9%s.svg" % OPT.lower(), "w").write(svg)
+open("/home/user/House-/floor1_v9%s.svg" % ARG.lower(), "w").write(svg)
