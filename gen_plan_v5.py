@@ -151,7 +151,7 @@ line(455, 280, 595, 280, 1.4, "#777", 'stroke-dasharray="7 4"')
 bed(715, 24, 903, 114, "right"); wardrobe(700, 311, 902, 371)
 # room 3
 bed(815, 450, 903, 650-0, "right") if False else bed(815, 440, 903, 640, "right")
-rect(650, 385, 730, 435, "#fff", "#333", 1.2)
+wardrobe(650, 659, 800, 719); rect(650, 385, 730, 435, "#fff", "#333", 1.2)
 # vestibule seating
 rect(545, 470, 625, 600, "#fff", "#333", 1.2)
 # bath 1
