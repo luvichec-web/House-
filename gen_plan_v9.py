@@ -103,7 +103,7 @@ if OPT == "A":
 elif OPT == "C":
     rect(338, 862, 520, 873)                                       # bath 2 north wall (original position)
     rect(26, 634, 185, 644)
-    rect(510, 951, 520, 965); rect(510, 1045, 520, 1062)           # jambs of the arched shower entrance
+    rect(490, 951, 500, 965); rect(490, 1045, 500, 1062)           # jambs of the arched shower entrance
 else:
     rect(338, 862, 520, 873)                                       # bath 2 north wall (original position)
     rect(26, 594, 185, 604)                                        # bath 1 south wall moved 40 cm north -> deeper wardrobe alcove
@@ -130,9 +130,9 @@ if OPT == "A":
     door(338, 1058, 70, (0, -1), (1, 0), (328, 988, 338, 1058))           # ensuite door
 elif OPT == "C":
     door(338, 950, 70, (0, -1), (1, 0), (328, 880, 338, 950))             # ensuite door: upper part of the wall, hinge south so the open leaf hides the toilet
-    gap(510, 965, 520, 1045)
-    line(510, 965, 520, 965, 1.5, "#1b2a3a"); line(510, 1045, 520, 1045, 1.5, "#1b2a3a")
-    add('<path d="M 508 1045 Q 500 1005 508 965" stroke="#777" fill="none" stroke-dasharray="4 3"/>')   # arch (shown dashed)
+    gap(490, 965, 500, 1045)
+    line(490, 965, 500, 965, 1.5, "#1b2a3a"); line(490, 1045, 500, 1045, 1.5, "#1b2a3a")
+    add('<path d="M 488 1045 Q 480 1005 488 965" stroke="#777" fill="none" stroke-dasharray="4 3"/>')   # arch (shown dashed)
 else:
     door(338, 925, 70, (0, 1), (1, 0), (328, 925, 338, 995))              # ensuite door
 
@@ -183,11 +183,11 @@ if OPT == "C":
     # toilet on the west wall, behind the door
     rect(338, 962, 350, 1002, "#fff", "#333", 1.2); rect(350, 962, 392, 1002, "#fff", "#333", 1.2); add('<ellipse cx="372" cy="982" rx="21" ry="19" fill="none" stroke="#333"/>')
     # vanity in front of the door (east wall, north of the arch) + basin
-    rect(460, 878, 510, 958, "#fff", "#333", 1.2); add('<ellipse cx="487" cy="918" rx="21" ry="28" fill="none" stroke="#333"/>')
+    rect(445, 878, 490, 958, "#fff", "#333", 1.2); add('<ellipse cx="470" cy="918" rx="21" ry="28" fill="none" stroke="#333"/>')
     # shower niche (the L extension), arched entrance on its west side; soap niche in the south jamb
-    rect(520, 951, 580, 1062, "#eef4fa", "#333", 1.2); line(520, 951, 580, 1062, 0.8, "#777"); line(520, 1062, 580, 951, 0.8, "#777")
+    rect(500, 951, 580, 1062, "#eef4fa", "#333", 1.2); line(500, 951, 580, 1062, 0.8, "#777"); line(500, 1062, 580, 951, 0.8, "#777")
     add('<circle cx="575" cy="1006" r="5" fill="#777"/>')
-    rect(511, 1050, 518, 1060, "#fff", "#1b2a3a", 1)
+    rect(491, 1050, 498, 1060, "#fff", "#1b2a3a", 1)
 elif OPT == "A":
     wardrobe(26, 644, 185, 704)
     wardrobe(338, 816, 510, 871)                                    # dressing room: hanging rail 55 deep
@@ -225,8 +225,8 @@ elif OPT == "C":
     text(150, 840, "ח׳ 2 · יחידת הורים", 14, "bold"); text(150, 858, "\u202a302×303 + ארון 50\u202c", 11, "normal", "#333")
     text(100, 1038, "ארון קיר 302×50", 11, "bold")
     text(95, 676, "ארון 160×60", 11, "bold")
-    text(420, 1045, "מקלחת צמודה", 12, "bold"); text(420, 1060, "\u202a172×189 + נישה 70×111\u202c", 10)
-    text(545, 1030, "מקלחון", 10, "bold"); text(538, 940, "קשת", 10, "normal", "#555")
+    text(415, 1045, "מקלחת צמודה", 12, "bold"); text(420, 1060, "\u202a152×189 + מקלחון 80×111\u202c", 10)
+    text(545, 1030, "מקלחון 80×111", 10, "bold"); text(515, 940, "קשת 80", 10, "normal", "#555")
     text(398, 934, "כיור", 10, "bold"); text(365, 1020, "שירותים", 10, "bold"); text(424, 841, "ארון מסדרון", 11, "bold")
 else:
     text(190, 1042, "ח׳ 2 · יחידת הורים", 14, "bold"); text(190, 1057, "\u202a302×357\u202c · 10.8 מ״ר + נישת ארונות 160×100", 11, "normal", "#333")
