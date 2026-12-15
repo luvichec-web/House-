@@ -182,7 +182,7 @@ if OPT == "C":
     wardrobe(338, 809, 510, 842)                                     # hall closet (original 170 strip)
     for xx in (395, 453): line(xx, 809, xx, 842, 1.2, '#333')
     # toilet on the west wall, behind the door
-    rect(344, 1005, 365, 1056, "#fff", "#333", 1.2); rect(365, 1010, 419, 1050, "#fff", "#333", 1.2); add('<ellipse cx="392" cy="1030" rx="26" ry="19" fill="none" stroke="#333"/>')   # toilet per architect: 40 wide x 75 deep (tank 51x21), 6cm off the wall
+    rect(338, 1005, 359, 1056, "#fff", "#333", 1.2); rect(359, 1010, 413, 1050, "#fff", "#333", 1.2); add('<ellipse cx="386" cy="1030" rx="26" ry="19" fill="none" stroke="#333"/>')   # toilet per architect: 40 wide x 75 deep (tank 51x21), against the west wall
     # vanity in front of the door (east wall, north of the arch) + basin
     rect(460, 858, 510, 928, "#fff", "#333", 1.2); add('<ellipse cx="487" cy="893" rx="21" ry="28" fill="none" stroke="#333"/>')
     # shower niche (the L extension), arched entrance on its west side; soap niche in the south jamb
