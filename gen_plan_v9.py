@@ -101,7 +101,7 @@ OPT = sys.argv[1]
 if OPT == "A":
     rect(338, 806, 510, 816); rect(338, 936, 520, 946)           # dressing room: north + south walls
 elif OPT == "C":
-    rect(338, 862, 520, 873)                                       # bath 2 north wall (original position)
+    rect(338, 842, 520, 853)                                       # bath 2 north wall (original position)
     rect(26, 634, 185, 644)
     rect(480, 951, 520, 965); rect(480, 1045, 490, 1062)           # jambs of the arched shower entrance
 else:
@@ -114,6 +114,7 @@ window(0, 483, 26, 564)           # bath 1 W
 window(0, 826, 26, 967)           # room 2 W
 if OPT != "C": window(117, 1062, 258, 1087)      # room 2 S
 window(412, 1062, 497, 1087)      # bath 2 S
+if OPT == "C": window(515, 1062, 575, 1087)      # shower S
 window(905, 143, 930, 285)        # room 4 E
 window(853, 412, 878, 571)        # family room E
 window(853, 692, 878, 825)        # room 3 E
@@ -129,7 +130,7 @@ if OPT == "A":
     for yy in (826, 866, 906): line(328, yy, 338, yy, 1.3, "#1b2a3a")     # dressing room sliding door
     door(338, 1058, 70, (0, -1), (1, 0), (328, 988, 338, 1058))           # ensuite door
 elif OPT == "C":
-    door(338, 950, 70, (0, -1), (1, 0), (328, 880, 338, 950))             # ensuite door: upper part of the wall, hinge south so the open leaf hides the toilet
+    door(338, 930, 70, (0, -1), (1, 0), (328, 860, 338, 930))             # ensuite door: upper part of the wall, hinge south so the open leaf hides the toilet
     gap(480, 965, 490, 1045)
     line(480, 965, 490, 965, 1.5, "#1b2a3a"); line(480, 1045, 490, 1045, 1.5, "#1b2a3a")
     add('<path d="M 478 1045 Q 470 1005 478 965" stroke="#777" fill="none" stroke-dasharray="4 3"/>')   # arch (shown dashed)
@@ -178,16 +179,17 @@ if OPT == "C":
     wardrobe(26, 644, 185, 704)
     wardrobe(26, 1012, 328, 1062)                                    # wardrobe on the south wall (window cancelled), 50 deep
     for xx in (126, 227): line(xx, 1012, xx, 1062, 1.2, '#333')
-    wardrobe(338, 809, 510, 862)                                     # hall closet (original 170 strip)
-    for xx in (395, 453): line(xx, 809, xx, 862, 1.2, '#333')
+    wardrobe(338, 809, 510, 842)                                     # hall closet (original 170 strip)
+    for xx in (395, 453): line(xx, 809, xx, 842, 1.2, '#333')
     # toilet on the west wall, behind the door
     rect(338, 1018, 360, 1060, "#fff", "#333", 1.2); rect(360, 1018, 394, 1060, "#fff", "#333", 1.2); add('<ellipse cx="392" cy="1039" rx="24" ry="19" fill="none" stroke="#333"/>')
     # vanity in front of the door (east wall, north of the arch) + basin
-    rect(460, 878, 510, 948, "#fff", "#333", 1.2); add('<ellipse cx="487" cy="913" rx="21" ry="28" fill="none" stroke="#333"/>')
+    rect(460, 858, 510, 928, "#fff", "#333", 1.2); add('<ellipse cx="487" cy="893" rx="21" ry="28" fill="none" stroke="#333"/>')
     # shower niche (the L extension), arched entrance on its west side; soap niche in the south jamb
     rect(490, 965, 580, 1062, "#eef4fa", "#333", 1.2); line(490, 965, 580, 1062, 0.8, "#777"); line(490, 1062, 580, 965, 0.8, "#777")
     add('<circle cx="575" cy="1006" r="5" fill="#777"/>')
-    rect(481, 1050, 488, 1060, "#fff", "#1b2a3a", 1)
+    rect(490, 953, 520, 965, "#fff", "#1b2a3a", 1)   # soap niche cut through the jamb
+    text(505, 992, "נישת סבונים", 9, "normal", "#555")
 elif OPT == "A":
     wardrobe(26, 644, 185, 704)
     wardrobe(338, 816, 510, 871)                                    # dressing room: hanging rail 55 deep
@@ -225,9 +227,9 @@ elif OPT == "C":
     text(150, 840, "ח׳ 2 · יחידת הורים", 14, "bold"); text(150, 858, "\u202a302×303 + ארון 50\u202c", 11, "normal", "#333")
     text(100, 1038, "ארון קיר 302×50", 11, "bold")
     text(95, 676, "ארון 160×60", 11, "bold")
-    text(425, 985, "מקלחת צמודה", 12, "bold"); text(425, 999, "\u202a142×189 + מקלחון 90×111\u202c", 10)
+    text(425, 985, "מקלחת צמודה", 12, "bold"); text(425, 999, "\u202a142×209 + מקלחון 90×111\u202c", 10)
     text(545, 1030, "מקלחון 90×111", 10, "bold"); text(515, 940, "קשת 80", 10, "normal", "#555")
-    text(398, 934, "כיור", 10, "bold"); text(420, 1032, "שירותים", 10, "bold"); text(424, 841, "ארון מסדרון", 11, "bold")
+    text(398, 914, "כיור", 10, "bold"); text(420, 1032, "שירותים", 10, "bold"); text(424, 830, "ארון מסדרון", 11, "bold")
 else:
     text(190, 1042, "ח׳ 2 · יחידת הורים", 14, "bold"); text(190, 1057, "\u202a302×357\u202c · 10.8 מ״ר + נישת ארונות 160×100", 11, "normal", "#333")
     text(424, 840, "ארון מסדרון", 11, "bold")
