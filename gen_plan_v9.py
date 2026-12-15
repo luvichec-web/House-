@@ -130,7 +130,7 @@ if OPT == "A":
     for yy in (826, 866, 906): line(328, yy, 338, yy, 1.3, "#1b2a3a")     # dressing room sliding door
     door(338, 1058, 70, (0, -1), (1, 0), (328, 988, 338, 1058))           # ensuite door
 elif OPT == "C":
-    door(338, 930, 70, (0, -1), (1, 0), (328, 860, 338, 930))             # ensuite door: upper part of the wall, hinge south so the open leaf hides the toilet
+    door(338, 987, 70, (0, -1), (1, 0), (328, 917, 338, 987))             # ensuite door: upper part of the wall, hinge south so the open leaf hides the toilet
     gap(480, 965, 490, 1045)
     line(480, 965, 490, 965, 1.5, "#1b2a3a"); line(480, 1045, 490, 1045, 1.5, "#1b2a3a")
     add('<path d="M 478 1045 Q 470 1005 478 965" stroke="#777" fill="none" stroke-dasharray="4 3"/>')   # arch (shown dashed)
@@ -184,7 +184,7 @@ if OPT == "C":
     # toilet on the west wall, behind the door
     rect(338, 1005, 359, 1056, "#fff", "#333", 1.2); rect(359, 1010, 413, 1050, "#fff", "#333", 1.2); add('<ellipse cx="386" cy="1030" rx="26" ry="19" fill="none" stroke="#333"/>')   # toilet per architect: 40 wide x 75 deep (tank 51x21), against the west wall
     # vanity in front of the door (east wall, north of the arch) + basin
-    rect(460, 858, 510, 928, "#fff", "#333", 1.2); add('<ellipse cx="487" cy="893" rx="21" ry="28" fill="none" stroke="#333"/>')
+    rect(430, 853, 500, 903, "#fff", "#333", 1.2); add('<ellipse cx="465" cy="878" rx="28" ry="21" fill="none" stroke="#333"/>')
     # shower niche (the L extension), arched entrance on its west side; soap niche in the south jamb
     rect(490, 965, 580, 1062, "#eef4fa", "#333", 1.2); line(490, 965, 580, 1062, 0.8, "#777"); line(490, 1062, 580, 965, 0.8, "#777")
     add('<circle cx="575" cy="1006" r="5" fill="#777"/>')
@@ -227,9 +227,9 @@ elif OPT == "C":
     text(150, 840, "ח׳ 2 · יחידת הורים", 14, "bold"); text(150, 858, "\u202a302×303 + ארון 50\u202c", 11, "normal", "#333")
     text(100, 1038, "ארון קיר 302×50", 11, "bold")
     text(95, 676, "ארון 160×60", 11, "bold")
-    text(425, 985, "מקלחת צמודה", 12, "bold"); text(425, 999, "\u202a142×209 + מקלחון 90×111\u202c", 10)
+    text(447, 950, "מקלחת צמודה", 12, "bold"); text(447, 964, "\u202a142×209 + מקלחון 90×111\u202c", 10)
     text(545, 1030, "מקלחון 90×111", 10, "bold"); text(515, 940, "קשת 80", 10, "normal", "#555")
-    text(398, 914, "כיור", 10, "bold"); text(449, 1030, "שירותים", 10, "bold"); text(424, 830, "ארון מסדרון", 11, "bold")
+    text(465, 920, "כיור", 10, "bold"); text(449, 1030, "שירותים", 10, "bold"); text(424, 830, "ארון מסדרון", 11, "bold")
 else:
     text(190, 1042, "ח׳ 2 · יחידת הורים", 14, "bold"); text(190, 1057, "\u202a302×357\u202c · 10.8 מ״ר + נישת ארונות 160×100", 11, "normal", "#333")
     text(424, 840, "ארון מסדרון", 11, "bold")
