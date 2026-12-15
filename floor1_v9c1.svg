@@ -186,6 +186,12 @@
 <ellipse cx="386" cy="1030" rx="26" ry="19" fill="none" stroke="#333"/>
 <rect x="338" y="853" width="172" height="50" fill="#fff" stroke="#333" stroke-width="1.2" />
 <ellipse cx="424" cy="878" rx="26" ry="19" fill="none" stroke="#333"/>
+<rect x="462" y="903" width="48" height="48" fill="#e6d3b3" stroke="#7a5c2e" stroke-width="1.2" />
+<line x1="462" y1="915" x2="510" y2="915" stroke="#7a5c2e" stroke-width="0.8" />
+<line x1="462" y1="927" x2="510" y2="927" stroke="#7a5c2e" stroke-width="0.8" />
+<line x1="462" y1="939" x2="510" y2="939" stroke="#7a5c2e" stroke-width="0.8" />
+<text x="486" y="947" font-size="8" font-weight="normal" fill="#5a431f" text-anchor="middle">יחידת עץ</text>
+<path d="M 394 855 L 394 862 Q 424 838 454 862 L 454 855" fill="none" stroke="#7a5c2e" stroke-width="3"/>
 <rect x="490" y="965" width="90" height="97" fill="#eef4fa" stroke="#333" stroke-width="1.2" />
 <line x1="490" y1="965" x2="580" y2="1062" stroke="#777" stroke-width="0.8" />
 <line x1="490" y1="1062" x2="580" y2="965" stroke="#777" stroke-width="0.8" />

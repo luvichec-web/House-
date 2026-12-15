@@ -189,6 +189,11 @@ if OPT == "C":
         rect(460, 853, 510, 948, "#fff", "#333", 1.2); add('<ellipse cx="485" cy="900" rx="19" ry="26" fill="none" stroke="#333"/>')
     else:
         rect(338, 853, 510, 903, "#fff", "#333", 1.2); add('<ellipse cx="424" cy="878" rx="26" ry="19" fill="none" stroke="#333"/>')
+        # design element between the vanity and the arch: tall wooden towel/display unit + arched mirror above the basin
+        rect(462, 903, 510, 951, "#e6d3b3", "#7a5c2e", 1.2)
+        for yy in (915, 927, 939): line(462, yy, 510, yy, 0.8, "#7a5c2e")
+        text(486, 947, "יחידת עץ", 8, "normal", "#5a431f")
+        add('<path d="M 394 855 L 394 862 Q 424 838 454 862 L 454 855" fill="none" stroke="#7a5c2e" stroke-width="3"/>')
     # shower niche (the L extension), arched entrance on its west side; soap niche in the south jamb
     rect(490, 965, 580, 1062, "#eef4fa", "#333", 1.2); line(490, 965, 580, 1062, 0.8, "#777"); line(490, 1062, 580, 965, 0.8, "#777")
     add('<circle cx="575" cy="1006" r="5" fill="#777"/>')
@@ -232,7 +237,7 @@ elif OPT == "C":
     text(100, 1038, "ארון קיר 302×50", 11, "bold")
     text(95, 676, "ארון 160×60", 11, "bold")
     text(447, 950, "מקלחת צמודה", 12, "bold"); text(447, 964, "\u202a142×209 + מקלחון 90×111\u202c", 10)
-    text(545, 1030, "מקלחון 90×111", 10, "bold"); text(515, 940, "קשת 80", 10, "normal", "#555")
+    text(545, 1030, "מקלחון 90×111", 10, "bold"); pass
     text(*((485, 903) if V2 else (424, 920)), "98×50" if V2 else "משטח כיורים 172×50", 10, "bold"); text(449, 1030, "שירותים", 10, "bold"); text(424, 830, "ארון מסדרון", 11, "bold")
 else:
     text(190, 1042, "ח׳ 2 · יחידת הורים", 14, "bold"); text(190, 1057, "\u202a302×357\u202c · 10.8 מ״ר + נישת ארונות 160×100", 11, "normal", "#333")
