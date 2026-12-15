@@ -186,9 +186,9 @@ if OPT == "C":
     rect(338, 1005, 359, 1056, "#fff", "#333", 1.2); rect(359, 1010, 413, 1050, "#fff", "#333", 1.2); add('<ellipse cx="386" cy="1030" rx="26" ry="19" fill="none" stroke="#333"/>')   # toilet per architect: 40 wide x 75 deep (tank 51x21), against the west wall
     # vanity in front of the door (east wall, north of the arch) + basin
     if V2:
-        rect(460, 853, 510, 948, "#fff", "#333", 1.2); add('<ellipse cx="485" cy="880" rx="18" ry="19" fill="none" stroke="#333"/>'); add('<ellipse cx="485" cy="921" rx="18" ry="19" fill="none" stroke="#333"/>')
+        rect(460, 853, 510, 948, "#fff", "#333", 1.2); add('<ellipse cx="485" cy="900" rx="19" ry="26" fill="none" stroke="#333"/>')
     else:
-        rect(338, 853, 510, 903, "#fff", "#333", 1.2); add('<ellipse cx="385" cy="878" rx="24" ry="19" fill="none" stroke="#333"/>'); add('<ellipse cx="463" cy="878" rx="24" ry="19" fill="none" stroke="#333"/>')
+        rect(338, 853, 510, 903, "#fff", "#333", 1.2); add('<ellipse cx="424" cy="878" rx="26" ry="19" fill="none" stroke="#333"/>')
     # shower niche (the L extension), arched entrance on its west side; soap niche in the south jamb
     rect(490, 965, 580, 1062, "#eef4fa", "#333", 1.2); line(490, 965, 580, 1062, 0.8, "#777"); line(490, 1062, 580, 965, 0.8, "#777")
     add('<circle cx="575" cy="1006" r="5" fill="#777"/>')
