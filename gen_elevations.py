@@ -1,8 +1,8 @@
 # Elevations of the house (E / W / S), cm units, z up. Assumptions are listed in the HTML notes.
-GR = -120          # grade (W and S sides) relative to ground floor level
-F1, F2 = 330, 630  # top of ground-floor slab level / roof of upper floor (relative to ground floor = 0)
+GR = -300          # west yard grade: terrain steps down 3 m west of the basement east wall
+F1, F2 = 315, 585  # top of ground-floor slab level / roof of upper floor (relative to ground floor = 0)
 PAR = 40           # roof parapet
-BSM = -290
+BSM = -270
 WALL, WALL2, STONE, CAP = "url(#pl)", "url(#pl2)", "#a8947c", "#bda47f"
 
 def mk(width, xmin, xmax, zmin, zmax, body, title, labelx):
@@ -38,13 +38,14 @@ class Elev:
     def text(self, x, z, t, size=30, col="#1b2a3a", anchor="start"):
         self.o.append(f'<text x="{x}" y="{-z}" font-size="{size}" fill="{col}" text-anchor="{anchor}">{t}</text>')
 
-def levels(e, xl, xr):
-    for z, t in ((BSM, "מפלס מרתף −2.90"), (0, "מפלס קרקע ±0.00"), (F1, "מפלס עליון +3.30"), (F2, "גג +6.30")):
+def levels(e, xl, xr, bsm=True):
+    for z, t in ((BSM, "מפלס מרתף −2.70"), (0, "מפלס קרקע ±0.00"), (F1, "מפלס עליון +3.15"), (F2, "גג +5.85")):
+        if z == BSM and not bsm: continue
         e.o.append(f'<line x1="{xl-40}" y1="{-z}" x2="{xr+40}" y2="{-z}" stroke="#a33" stroke-width="1.5" stroke-dasharray="14 10"/>')
         e.text(xr+50, z-8, t, 30, "#a33")
 
 def ground_and_soil(e, xl, xr, gz):
-    e.o.append(f'<rect x="{xl-250}" y="{-gz}" width="{xr-xl+500}" height="{170}" fill="#a58f6c"/>')
+    e.o.append(f'<rect x="{xl-250}" y="{-gz}" width="{xr-xl+500}" height="{130}" fill="#a58f6c"/>')
     e.o.append(f'<line x1="{xl-250}" y1="{-gz}" x2="{xr+250}" y2="{-gz}" stroke="#3f6b3a" stroke-width="10"/>')
 
 # ---------------------------------------------------------------- WEST (viewer faces east, north on the left): sx = y
@@ -52,7 +53,8 @@ def west():
     e = Elev(lambda y: y)
     ground_and_soil(e, 0, 1424, GR)
     e.rect(0, 1424, GR, 0, STONE, rx=26)                   # exposed basement
-    for a, b in ((98,326),(333,474),(514,581),(608,742),(756,984)): e.win(a, b, GR+10, -10)
+    for a, b in ((99,238),(333,472),(607,745),(850,988)): e.win(a, b, -180, -60)      # basement windows (re-measured from the plan)
+    for a, b in ((509,587),(1094,1167)): e.win(a, b, -285, -60, door=True)             # basement doors (west exits)
     e.rect(0, 1087, 0, F1, WALL, rx=26); e.rect(0, 1087, F1, F2, WALL, rx=26)
     e.rect(0, 1087, F2, F2+PAR, CAP, sw=2, rx=20)
     for a, b, z1, z2 in ((80,300,90,240),(527,600,150,240),(717,1003,90,240)): e.win(a, b, z1, z2)
@@ -60,14 +62,12 @@ def west():
     e.line(0, 1087, F1, "#9a8460", 5)
     levels(e, 0, 1424)
     pass
-    return mk(0, 0, 1424, BSM, F2+PAR, "".join(e.o), "חזית מערב", "מבט ממערב — צפון משמאל")
+    return mk(0, 0, 1424, GR, F2+PAR, "".join(e.o), "חזית מערב", "מבט ממערב — צפון משמאל")
 
 # ---------------------------------------------------------------- SOUTH (viewer faces north, west left): sx = x
 def south():
     e = Elev(lambda x: x)
-    ground_and_soil(e, 0, 1105, GR)
-    e.rect(0, 890, GR, 0, STONE, rx=26)                    # exposed south wall of the basement/clinic
-    e.line(0, 890, 0, "#9a8460", 5)
+    ground_and_soil(e, 0, 1105, 0)
     # far -> near
     e.rect(878, 930, F1, F2, WALL2, rx=26); e.rect(878, 930, F2, F2+PAR, CAP, rx=20)
     e.rect(600, 1105, 0, F1, WALL2, rx=26)
@@ -79,17 +79,15 @@ def south():
     e.win(89, 279, 100, 220)
     e.win(412, 497, F1+150, F1+240); e.win(515, 575, F1+150, F1+240)
     e.line(0, 1105, F1, "#9a8460", 5)
-    levels(e, 0, 1105)
+    levels(e, 0, 1105, False)
     pass
-    return mk(0, 0, 1105, BSM, F2+PAR, "".join(e.o), "חזית דרום", "מבט מדרום — מערב משמאל")
+    return mk(0, 0, 1105, -120, F2+PAR, "".join(e.o), "חזית דרום", "מבט מדרום — מערב משמאל")
 
 # ---------------------------------------------------------------- EAST (viewer faces west, north on the right): sx = 1424 - y
 def east():
     Y = 1424
     e = Elev(lambda y: Y - y)
     ground_and_soil(e, 0, Y, 0)
-    e.rect(943, 1324, GR, 0, STONE, rx=26)                 # basement exposed south of the ground-floor volume
-    e.o.append(f'<rect x="{Y-1324}" y="0" width="{1324-943}" height="{-GR}" fill="#8c7b66" opacity="0"/>')
     # far -> near
     e.rect(943, 1087, 0, F1, WALL2, rx=26)
     e.rect(951, 1087, F1, F2, WALL2, rx=26); e.rect(951, 1087, F2, F2+PAR, CAP, rx=20)
@@ -100,17 +98,17 @@ def east():
     e.win(143, 285, F1+90, F1+220); e.win(412, 571, F1+5, F1+240, door=True); e.win(692, 825, F1+90, F1+220)
     e.railing(25, 926, F1, F1+110)
     e.line(0, 1087, F1, "#9a8460", 5)
-    levels(e, 0, Y)
+    levels(e, 0, Y, False)
     pass
-    return mk(0, 0, Y, BSM, F2+PAR, "".join(e.o), "חזית מזרח", "מבט ממזרח — צפון מימין")
+    return mk(0, 0, Y, -120, F2+PAR, "".join(e.o), "חזית מזרח", "מבט ממזרח — צפון מימין")
 
 notes = """<div class="card"><h2>הנחות שעליהן מבוססת ההדמיה (נא לתקן)</h2><ul>
-<li><b>גבהים:</b> קומה עליונה וקרקע בגובה 3.30 מ' כל אחת (כולל תקרה), מרתף 2.90 מ', מעקה גג 0.40 מ'. אין לי נתוני גובה בתוכניות.</li>
+<li><b>גבהים (לפי הנחיותייך):</b> קומת קרקע 3.15 מ', קומה עליונה 2.70 מ', מרתף 2.70 מ', מעקה גג 0.40 מ'.</li>
 <li><b>סגנון:</b> ים-תיכוני: טיח חלק בגוון חום בהיר, פינות מעוגלות בנפחים ובמעקות הגג, מסגרות חלונות בגוון חום כהה.</li>
-<li><b>מפלס קרקע:</b> הקרקע סביב הבית במערב ובדרום נמוכה ב-1.2 מ' ממפלס קומת הקרקע, כך שהמרתף "חצי חשוף" עם חלונות בגובה הקרקע. במזרח המרתף קבור. אם המרתף כולו תת-קרקעי או שהקרקע שונה, תגידי ואעדכן.</li>
+<li><b>מפלס קרקע:</b> המגרש מדורג: מדרגה של 3 מ' בקו הקיר המזרחי של המרתף. ממזרח ומדרום לקו הזה הקרקע במפלס קומת הקרקע, ולכן המרתף אינו נראה בחזיתות מזרח ודרום. בחזית המערבית הקרקע נמוכה ב-3 מ' והמרתף נראה במלואו.</li>
 <li><b>חלונות:</b> המיקומים והרוחבים נגזרו מהתוכניות (קנה מידה לפי המידות הכתובות). גובה הסף והמשקוף הם הנחה סטנדרטית (סף 0.9 מ' בחדרים, 1.5 מ' בחדרי רחצה, זיגוג מרצפה עד תקרה בחזית המזרחית של קומת הקרקע).</li>
 <li>הקומה העליונה נסוגה ממזרח, והגג של קומת הקרקע משמש כמרפסת עם מעקה זכוכית (לפי התוכנית).</li>
 <li>אין חזית צפונית, כי הקיר משותף עם השכן. בחזית הדרומית, חלון חדר השינה של ההורים בוטל, וחלון המקלחון נוסף לפי שינויי התכנון.</li>
-<li>דלת כניסה לקליניקה, מדרגות וחומרי גמר לא מוצגים. הצבעים הם להמחשה בלבד.</li></ul></div>"""
+<li>בחזית המערבית: 4 חלונות מרתף ושתי דלתות יציאה (אחת ליד המטבח ואחת לקליניקה), לפי מדידה מחודשת של התוכנית. מדרגות חיצוניות וחומרי גמר לא מוצגים. הצבעים הם להמחשה בלבד.</li></ul></div>"""
 html = '<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>חזיתות הבית</title><style>body{font-family:Arial,sans-serif;max-width:1300px;margin:16px auto;padding:0 12px;color:#1b2a3a;line-height:1.6}.card{background:#f4f7fa;border-radius:8px;padding:8px 18px;margin:14px 0}</style></head><body><h1>וילה משפחת לוביץ\' – חזיתות (הדמיה)</h1>' + south() + "<br>" + east() + "<br>" + west() + notes + "</body></html>"
 open("/home/user/House-/elevations_v1.html", "w").write(html)
