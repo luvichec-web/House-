@@ -114,7 +114,7 @@ window(0, 483, 26, 564)           # bath 1 W
 window(0, 826, 26, 967)           # room 2 W
 if OPT != "C": window(117, 1062, 258, 1087)      # room 2 S
 window(412, 1062, 497, 1087)      # bath 2 S
-if OPT == "C": window(515, 1062, 575, 1087)      # shower S
+pass      # shower window removed
 window(905, 143, 930, 285)        # room 4 E
 window(853, 412, 878, 571)        # family room E
 window(853, 692, 878, 825)        # room 3 E
